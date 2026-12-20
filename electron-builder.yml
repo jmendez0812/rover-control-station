@@ -1,0 +1,39 @@
+appId: com.juanmendez.rovercontrolstation
+productName: Rover Control Station
+copyright: Copyright © 2026 Juan Mendez
+
+directories:
+  output: release
+  buildResources: resources
+
+files:
+  - out/**
+  - resources/icon.png
+  - package.json
+  - '!**/*.map'
+  # serialport ships prebuilt N-API binaries for every platform; keep only Windows x64.
+  - '!node_modules/@serialport/bindings-cpp/prebuilds/{android-arm,android-arm64,darwin-x64+arm64,linux-arm,linux-arm64,linux-x64,win32-arm64,win32-ia32}/**'
+  - '!node_modules/@serialport/bindings-cpp/{src,binding.gyp}'
+
+# Native .node files cannot be loaded from inside an asar archive.
+asarUnpack:
+  - node_modules/@serialport/bindings-cpp/prebuilds/**
+
+# serialport uses N-API prebuilds that are ABI-stable across Electron versions:
+# no node-gyp / Visual Studio build tools needed.
+npmRebuild: false
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: resources/icon.ico
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Rover Control Station
+  artifactName: Rover-Control-Station-Setup-${version}.${ext}
